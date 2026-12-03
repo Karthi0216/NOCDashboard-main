@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta content="#071421" name="theme-color"/>
+<title>NOC · Bandwidth Ledger</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="js/script-00.js"></script>
+<script src="js/script-01.js"></script>
+<script src="js/script-02.js"></script>
+<script src="js/script-03.js"></script>
+<script src="js/script-04.js"></script>
+
+
+<!-- MOBILE MANAGER FIREWALL FIX -->
+<!-- Chatbot visibility fix: works in both Dark and Light theme -->
+<link href="css/style.css" rel="stylesheet"/>
+<link href="css/mobile-fix.css" rel="stylesheet"/></head>
+<body>
+<div class="sync-banner" id="syncBanner" style="display:none;">
+<span id="syncBannerText"></span>
+<button id="syncBannerRetry" onclick="retrySyncCheck()" type="button">Retry connection</button>
+<button aria-label="Dismiss" id="syncBannerDismiss" onclick="dismissSyncBanner()" type="button">✕</button>
+</div>
+<div class="login-overlay" id="loginOverlay" style="display:none">
+<div class="login-orb o1"></div>
+<div class="login-orb o2"></div>
+<div class="login-card">
+<div class="brand">
+<span class="dot"></span>
+<div>
+<h1 style="font-family:var(--display); font-size:16.5px; font-weight:600;">Bandwidth Ledger</h1>
+<span style="display:block; font-family:var(--mono); font-size:10.5px; color:var(--muted); margin-top:1px;">NOC · WI-FI USAGE LOG</span>
+</div>
+</div>
+<h2 id="authHeading">Sign in</h2>
+<div class="auth-panel active" id="panel-signin">
+<p class="sub">Enter your login ID and password.</p>
+<div class="field-row" style="margin-bottom:12px;">
+<div><label for="loginUser">Login ID</label><input autocomplete="username" id="loginUser" placeholder="Enter your login ID" type="text"/></div>
+</div>
+<div class="field-row" style="margin-bottom:0;">
+<div><label for="loginPass">Password</label><input autocomplete="current-password" id="loginPass" type="password"/></div>
+</div>
+<div class="login-error" id="loginError"></div>
+<button class="btn" id="loginBtn" style="width:100%; justify-content:center; margin-top:14px;">Sign in</button>
+<div class="login-hint notice" id="signinHint"></div>
+<div class="login-hint">Accounts are created by an Administrator. If you don't have a login yet, ask your Administrator to add one for you from the <span class="mono">Admin</span> page.</div>
+<div class="login-hint" style="margin-top:6px;">
+<a href="#" id="resetAdminLink" style="color:var(--accent); text-decoration:none;">Forgot the Administrator password? Reset it</a>
+</div>
+</div>
+</div>
+</div>
+<div class="mobile-topbar" id="mobileTopbar" style="display:none;">
+<div class="brand">
+<span class="dot"></span>
+<h1>Bandwidth Ledger</h1>
+</div>
+<div style="display:flex; align-items:center; gap:8px;">
+<button aria-label="Toggle dark or light mode" class="theme-toggle" id="themeToggleMobile" type="button"></button>
+<button aria-label="Open menu" class="burger" id="burgerBtn">☰</button>
+</div>
+</div>
+<div class="app" id="appShell" style="display:none;">
+<aside class="sidebar" id="sidebar">
+<div class="brand-row">
+<div class="brand">
+<span class="dot"></span>
+<div>
+<h1>Bandwidth Ledger</h1>
+<span>NOC · WI-FI USAGE LOG</span>
+</div>
+</div>
+<button aria-label="Toggle dark or light mode" class="theme-toggle" id="themeToggleDesktop" type="button"></button>
+</div>
+<div class="branch-select-wrap">
+<label class="branch-label" for="branchSelect">Branch</label>
+<select id="branchSelect">
+<option value="all">All Branches</option>
+<option value="chennai">Chennai</option>
+<option value="bangalore">Bangalore</option>
+<option value="hosur">Hosur</option>
+</select>
+</div>
+<div class="user-badge">
+<div>
+<div class="who" id="badgeName">—</div>
+<span class="role" id="badgeRole">—</span>
+</div>
+<button class="logout-btn" id="logoutBtn">Sign out</button>
+</div>
+<button class="btn ghost small" id="changePassBtn" style="width:100%; justify-content:center; margin-top:-10px;" type="button">🔑 Change my password</button>
+<button class="btn ghost small" id="clearCacheBtn" style="width:100%; justify-content:center; margin-top:6px;" title="Clears cached data on this computer and reloads" type="button">🧹 Clear cache &amp; refresh</button>
+<div class="ticker" id="changePassPanel" style="display:none; padding:14px;">
+<div class="label"><span>Change password</span></div>
+<div class="field-row" style="margin:10px 0 0;">
+<div><label for="cpCurrent">Current password</label><input autocomplete="current-password" id="cpCurrent" type="password"/></div>
+</div>
+<div class="field-row" style="margin:10px 0 0;">
+<div><label for="cpNew">New password</label><input autocomplete="new-password" id="cpNew" type="password"/></div>
+</div>
+<div class="field-row" style="margin:10px 0 0;">
+<div><label for="cpConfirm">Confirm new password</label><input autocomplete="new-password" id="cpConfirm" type="password"/></div>
+</div>
+<div class="login-error" id="cpError" style="margin-top:2px;"></div>
+<button class="btn small" id="cpSaveBtn" style="width:100%; justify-content:center; margin-top:10px;">Save new password</button>
+</div>
+<div class="ticker">
+<div class="label"><span id="tickerLabel">Overall total</span><span id="tickerDate">--</span></div>
+<div class="value" id="tickerValue">0 GB</div>
+<div class="sub" id="tickerSub">No data logged yet</div>
+</div>
+<nav>
+<button class="nav-btn active" data-view="home"><span class="ic">⬛</span> Home</button>
+<button class="nav-btn" data-view="dashboard"><span class="ic">▤</span> Dashboard</button>
+<button class="nav-btn" data-view="add"><span class="ic">＋</span> Add today's data</button>
+<button class="nav-btn" data-view="search"><span class="ic">⌕</span> Search an IP</button>
+<button class="nav-btn" data-view="devices"><span class="ic">▦</span> Device directory</button>
+<button class="nav-btn" data-view="ipdirectory"><span class="ic">◉</span> Branch IP Directory</button>
+<button class="nav-btn" data-view="hostdash"><span class="ic">◧</span> Host Usage Dashboard</button>
+<button class="nav-btn" data-view="dailymanager"><span class="ic">📊</span> Application Usage</button>
+<button class="nav-btn" data-view="firewall"><span class="ic">◉</span> Firewall Dashboard</button>
+<button class="nav-btn" data-view="networkdiagram"><span class="ic">⌁</span> Network Diagram</button>
+<button class="nav-btn" data-admin-only="1" data-view="admin"><span class="ic">🛡</span> Admin</button>
+<button class="nav-btn" id="navSupportBtn" type="button"><span class="ic">🎧</span> Support</button>
+</nav>
+<!-- MONTHLY REPORT: kept in the former Top Consumers position -->
+<section aria-label="Monthly report" class="monthly-report-card">
+<div class="monthly-report-title">MONTHLY REPORT</div>
+<label class="monthly-report-label" for="reportMonth">Month</label>
+<div class="monthly-month-wrap">
+<input aria-label="Select report month" id="reportMonth" type="month"/>
+</div>
+<div class="monthly-report-actions">
+<button class="monthly-excel-btn" id="downloadMonthlyExcelBtn" title="Download the selected month as an Excel workbook (.xlsx)" type="button">
+<span aria-hidden="true" class="excel-btn-icon">⇩</span> Excel
+        </button>
+<button class="monthly-pdf-btn" id="downloadMonthlyPdfBtn" title="Open the selected monthly report for PDF saving" type="button">
+<span aria-hidden="true">⇩</span> PDF
+        </button>
+</div>
+<div aria-live="polite" class="monthly-report-sub" id="reportSub"></div>
+</section>
+</aside>
+<main>
+<!-- HOME / MODULES -->
+<section class="view active" id="view-home">
+<div class="topbar">
+<div>
+<h2>Welcome, <span id="homeUserName">—</span></h2>
+<p>Pick a module below to get started.</p>
+</div>
+<span class="pill" id="branchPillHome">All Branches</span>
+</div>
+<h3 class="modules-heading">MODULES</h3>
+<div class="module-grid" id="moduleGrid">
+<button class="module-tile" data-view="dashboard" style="--tile-bg:#F59E0B;">
+<span class="module-icon">▤</span>
+<span class="module-label">Dashboard</span>
+</button>
+<button class="module-tile" data-view="add" style="--tile-bg:#10B981;">
+<span class="module-icon">＋</span>
+<span class="module-label">Add Today's Data</span>
+</button>
+<button class="module-tile" data-view="search" style="--tile-bg:#F97316;">
+<span class="module-icon">⌕</span>
+<span class="module-label">Search an IP</span>
+</button>
+<button class="module-tile" data-view="devices" style="--tile-bg:#8B5CF6;">
+<span class="module-icon">▦</span>
+<span class="module-label">Device Directory</span>
+</button>
+<button class="module-tile" data-view="hostdash" style="--tile-bg:#14B8A6;">
+<span class="module-icon">◧</span>
+<span class="module-label">Host Usage Dashboard</span>
+</button>
+<button class="module-tile" data-view="dailymanager" style="--tile-bg:#06B6D4;">
+<span class="module-icon">📅</span>
+<span class="module-label">Application Usage</span>
+</button>
+<button class="module-tile" data-view="firewall" style="--tile-bg:#0EA5E9;">
+<span class="module-icon">◉</span>
+<span class="module-label">Firewall Dashboard</span>
+</button>
+<button class="module-tile" data-view="networkdiagram" style="--tile-bg:#2563EB;">
+<span class="module-icon">⌁</span>
+<span class="module-label">Network Diagram</span>
+</button>
+<button class="module-tile" data-admin-only="1" data-view="admin" style="--tile-bg:#EF4444;">
+<span class="module-icon">🛡</span>
+<span class="module-label">Admin</span>
+</button>
+<button class="module-tile" data-action="report" style="--tile-bg:#0EA5E9;">
+<span class="module-icon">📄</span>
+<span class="module-label">Full Report</span>
+</button>
+<button class="module-tile" data-action="changepass" style="--tile-bg:#64748B;">
+<span class="module-icon">🔑</span>
+<span class="module-label">Change Password</span>
+</button>
+<button class="module-tile" data-action="logout" style="--tile-bg:#334155;">
+<span class="module-icon">🚪</span>
+<span class="module-label">Sign Out</span>
+</button>
+</div>
+</section>
+<!-- DASHBOARD -->
+<section class="view" id="view-dashboard">
+<div class="topbar">
+<div>
+<h2>Dashboard</h2>
+<p>Every day you save adds to this dashboard — nothing gets overwritten.</p>
+</div>
+<span class="pill" id="branchPill">All Branches</span>
+</div>
+<div class="card flow-card">
+<h3>How your data flows</h3>
+<div class="hint">From connected devices to the reports you download — this is the path every usage number takes.</div>
+<svg aria-label="Data flow: devices to router to daily capture to dashboard and reports" class="flow-svg" role="img" viewbox="0 0 920 190" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="flowLineGrad" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0%" stop-color="#3B82F6" stop-opacity="0.15"></stop>
+<stop offset="50%" stop-color="#3B82F6" stop-opacity="0.55"></stop>
+<stop offset="100%" stop-color="#3B82F6" stop-opacity="0.15"></stop>
+</lineargradient>
+</defs>
+<!-- connector paths -->
+<path d="M200,95 H260" fill="none" id="flowPath1" stroke="url(#flowLineGrad)" stroke-width="2"></path>
+<path d="M440,95 H500" fill="none" id="flowPath2" stroke="url(#flowLineGrad)" stroke-width="2"></path>
+<path d="M680,95 H740" fill="none" id="flowPath3" stroke="url(#flowLineGrad)" stroke-width="2"></path>
+<!-- traveling data dots -->
+<circle fill="#3B82F6" r="4"><animatemotion begin="0s" dur="1.8s" repeatcount="indefinite"><mpath href="#flowPath1"></mpath></animatemotion></circle>
+<circle fill="#3B82F6" r="4"><animatemotion begin="0.9s" dur="1.8s" repeatcount="indefinite"><mpath href="#flowPath1"></mpath></animatemotion></circle>
+<circle fill="#3B82F6" r="4"><animatemotion begin="0.35s" dur="1.8s" repeatcount="indefinite"><mpath href="#flowPath2"></mpath></animatemotion></circle>
+<circle fill="#3B82F6" r="4"><animatemotion begin="1.25s" dur="1.8s" repeatcount="indefinite"><mpath href="#flowPath2"></mpath></animatemotion></circle>
+<circle fill="#3B82F6" r="4"><animatemotion begin="0.7s" dur="1.8s" repeatcount="indefinite"><mpath href="#flowPath3"></mpath></animatemotion></circle>
+<circle fill="#3B82F6" r="4"><animatemotion begin="1.6s" dur="1.8s" repeatcount="indefinite"><mpath href="#flowPath3"></mpath></animatemotion></circle>
+<!-- node 1: devices -->
+<g class="flow-node" transform="translate(20,50)">
+<rect height="90" rx="12" width="180"></rect>
+<text class="flow-ic" text-anchor="middle" x="90" y="34">📶</text>
+<text class="flow-title" text-anchor="middle" x="90" y="60">Connected Devices</text>
+<text class="flow-sub" text-anchor="middle" x="90" y="78">Laptops, phones, tablets</text>
+</g>
+<!-- node 2: daily capture -->
+<g class="flow-node" transform="translate(260,50)">
+<rect height="90" rx="12" width="180"></rect>
+<text class="flow-ic" text-anchor="middle" x="90" y="34">📝</text>
+<text class="flow-title" text-anchor="middle" x="90" y="60">Daily Usage Log</text>
+<text class="flow-sub" text-anchor="middle" x="90" y="78">Entered on "Add today's data"</text>
+</g>
+<!-- node 3: router -->
+<g class="flow-node" transform="translate(500,50)">
+<rect height="90" rx="12" width="180"></rect>
+<text class="flow-ic" text-anchor="middle" x="90" y="34">📡</text>
+<text class="flow-title" text-anchor="middle" x="90" y="60">Wi-Fi Router</text>
+<text class="flow-sub" text-anchor="middle" x="90" y="78">Tracks bandwidth per host</text>
+</g>
+<!-- node 4: dashboard/reports -->
+<g class="flow-node" transform="translate(740,50)">
+<rect height="90" rx="12" width="180"></rect>
+<text class="flow-ic" text-anchor="middle" x="90" y="34">📊</text>
+<text class="flow-title" text-anchor="middle" x="90" y="60">Dashboard &amp; Reports</text>
+<text class="flow-sub" text-anchor="middle" x="90" y="78">Totals, search, Excel export</text>
+</g>
+</svg>
+</div>
+<div class="card">
+<h3>Overall usage — all days combined</h3>
+<div class="hint">This grows automatically each time you save a new day. It stays saved even if you refresh or close this page.</div>
+<div class="stat-row">
+<div class="stat"><div class="n" id="ovTotal">0 GB</div><div class="l">Total logged, all-time</div></div>
+<div class="stat"><div class="n" id="ovDays">0</div><div class="l">Days logged</div></div>
+<div class="stat"><div class="n" id="ovTop">—</div><div class="l">Heaviest host overall</div></div>
+</div>
+<div class="table-scroll" style="margin-top:16px; max-height:280px;">
+<table>
+<thead><tr><th>Location</th><th>Host</th><th>IP address</th><th>Total usage</th><th>Days seen</th></tr></thead>
+<tbody id="overallTableBody"></tbody>
+</table>
+</div>
+<div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+<button class="btn ghost" id="viewReportBtn" type="button">View full report →</button>
+<div style="display:flex; align-items:center; gap:14px;">
+<span class="hint" id="clearFeedback" style="margin:0;"></span>
+<button class="btn danger small admin-action" id="clearAllBtn" type="button">Clear all saved data</button>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Daily totals</h3>
+<div class="hint">Every day you've logged, most recent first — tick the box to select a day, or click the row to jump straight to it below.</div>
+<div class="select-bar" id="daySelectBar" style="display:none;">
+<span class="count" id="daySelectCount">0 selected</span>
+<div class="actions">
+<button class="btn ghost small" id="downloadSelectedDaysBtn" type="button">⬇ Excel (selected)</button>
+<button class="btn danger small admin-action" id="deleteSelectedDaysBtn" type="button">Delete selected</button>
+</div>
+</div>
+<div class="table-scroll" style="max-height:260px;">
+<table>
+<thead><tr><th class="admin-action-col" style="width:30px"><input class="admin-action" id="selectAllDays" title="Select all days" type="checkbox"/></th><th>Location</th><th>Date</th><th>Total that day</th><th>Hosts logged</th></tr></thead>
+<tbody id="dailyTotalsBody"></tbody>
+</table>
+</div>
+<div style="margin-top:14px; display:flex; justify-content:flex-end; align-items:center; gap:14px;">
+<span class="hint" id="deleteTodayFeedback" style="margin:0;"></span>
+<button class="btn danger small admin-action" id="deleteTodayBtn" type="button">Delete today's data</button>
+</div>
+</div>
+<div class="topbar" style="margin-bottom:0;">
+<div>
+<h2 style="font-size:17px;">Day-by-day breakdown</h2>
+<p>Pick a logged day to review host-by-host usage.</p>
+</div>
+<select id="dashDateSelect" style="width:auto; min-width:170px;"></select>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="n" id="statTotal">0 GB</div><div class="l">Total for day</div></div>
+<div class="stat"><div class="n" id="statHosts">0</div><div class="l">Hosts logged</div></div>
+<div class="stat"><div class="n" id="statTop">—</div><div class="l">Heaviest host</div></div>
+</div>
+<div class="card" id="perUserUsageCard">
+<h3>User-wise usage chart</h3>
+<div class="hint">Select any user/device to see their usage trend. The list automatically follows the current branch; administrators can see users from all branches.</div>
+<div class="user-chart-controls">
+<div><label for="userUsageSelect">Select user</label><select id="userUsageSelect"></select></div>
+</div>
+<div class="user-chart-wrap"><canvas id="perUserUsageChart"></canvas></div>
+<div class="user-chart-empty" id="perUserUsageEmpty" style="display:none;">No usage data available for this user.</div>
+</div>
+<div class="card">
+<h3>Usage by host</h3>
+<div class="hint">Sorted highest to lowest for the selected day. Tick rows to bulk-delete, or click Edit to correct a mistake.</div>
+<div class="select-bar" id="rowSelectBar" style="display:none;">
+<span class="count" id="rowSelectCount">0 selected</span>
+<div class="actions">
+<button class="btn danger small admin-action" id="deleteSelectedRowsBtn" type="button">Delete selected</button>
+</div>
+</div>
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th class="admin-action-col" style="width:30px"><input class="admin-action" id="selectAllRows" title="Select all" type="checkbox"/></th><th>Location</th><th>Host</th><th>IP address</th><th>Usage</th><th style="width:24%">Share</th><th style="width:12%"></th></tr>
+</thead>
+<tbody id="dashTableBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- ADD DATA -->
+<section class="view" id="view-add">
+<div class="topbar">
+<div>
+<h2>Add today's data</h2>
+<p>Log usage row by row, or paste your exported table straight in.</p>
+</div>
+</div>
+<div class="grid-2">
+<div class="card">
+<h3>Row by row</h3>
+<div class="hint">Pick the device, enter its usage, then save the whole day at once.</div>
+<div class="field-row">
+<div>
+<label for="addDate">Date</label>
+<input id="addDate" type="date"/>
+</div>
+</div>
+<div id="rowsContainer"></div>
+<button class="btn ghost small" id="addRowBtn" type="button">+ Add another host</button>
+<div style="margin-top:18px; display:flex; gap:10px; align-items:center;">
+<button class="btn" id="saveDayBtn">Save this day</button>
+<button class="btn ghost" id="clearRowsBtn" type="button">Clear</button>
+<span class="hint" id="addFeedback" style="margin:0;"></span>
+</div>
+</div>
+<div class="card">
+<h3>Paste a table instead</h3>
+<div class="hint">Paste rows like <span class="mono">Host  Bytes  Percent</span> — one per line, tab or space separated. Percent is optional.</div>
+<textarea id="pasteArea" placeholder="192.168.21.13	7.61 GB	10.55%
+192.168.100.89	6.57 GB	9.11%"></textarea>
+<div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+<button class="btn ghost" id="parsePasteBtn" type="button">Load into rows above</button>
+<span class="hint" id="pasteFeedback" style="margin:0;"></span>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:18px;">
+<h3>Bulk multi-day upload</h3>
+<div class="hint">Upload a text/CSV export that covers many days at once — each day starts with a line containing its date, e.g. <span class="mono">Monday (13/10/2025)</span>, followed by <span class="mono">Host  Bytes  Percent</span> rows (tab or multi-space separated — Percent is optional). Every day found is added straight to usage records — no need to review row by row. This saves to whichever branch is selected at the top of the page.</div>
+<div style="margin:12px 0 0;">
+<input accept=".txt,.csv,.tsv,.xlsx,.xls" id="bulkFileInput" type="file"/>
+<select id="bulkFormatSelect" style="margin-left:8px;max-width:230px" title="Choose how the file should be read"><option value="auto">Format: Auto-detect</option><option value="table">Format: Choose columns / layout…</option></select>
+<div class="hint" style="margin-top:6px;">Excel (.xlsx) files open a format dialog — pick the Date, Host and Usage columns (or a Hosts × Dates matrix) and the unit.</div>
+</div>
+<textarea id="bulkPasteArea" placeholder="Paste a multi-day export here, or choose a file above…" style="min-height:170px; margin-top:10px;"></textarea>
+<div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+<button class="btn" id="bulkUploadBtn" type="button">Bulk upload</button>
+<button class="btn ghost" id="bulkClearBtn" type="button">Clear</button>
+<span class="hint" id="bulkFeedback" style="margin:0;"></span>
+</div>
+</div>
+</section>
+<!-- SEARCH -->
+<section class="view" id="view-search">
+<div class="topbar">
+<div>
+<h2>Search an IP</h2>
+<p>Look up a host to see who it belongs to and its usage history.</p>
+</div>
+</div>
+<div class="card">
+<div class="search-box">
+<input id="searchInput" list="ipList" placeholder="Type an IP address, hostname, or MAC" type="text"/>
+<datalist id="ipList"></datalist>
+<button class="btn" id="searchBtn">Search</button>
+</div>
+<div id="searchResult"></div>
+</div>
+</section>
+<!-- DEVICES -->
+<section class="view" id="view-devices">
+<div class="topbar">
+<div>
+<h2>Device directory</h2>
+<p id="deviceCount">— devices on file</p>
+</div>
+<input class="device-filter-row" id="deviceFilter" placeholder="⌕  Filter by name, IP, MAC or username" style="width:300px;" type="text"/>
+</div>
+<div class="card">
+<h3>Add a device</h3>
+<div class="auto-grid" style="margin-bottom:4px;">
+<div><label>Name</label><input id="newDevName" placeholder="e.g. FRONTDESK-LAP" type="text"/></div>
+<div><label>IP address</label><input id="newDevIp" placeholder="192.168.21.xxx" type="text"/></div>
+<div><label>MAC address</label><input id="newDevMac" placeholder="AA:BB:CC:DD:EE:FF" type="text"/></div>
+<div><label>Username (optional)</label><input id="newDevUsername" placeholder="e.g. SOCIALMEDIA3" type="text"/></div>
+<button class="btn admin-action" id="addDeviceBtn" type="button">Add</button>
+</div>
+<span class="hint" id="deviceFeedback"></span>
+</div>
+<div class="card">
+<h3>Bulk add devices</h3>
+<div class="hint">One device per line: <code>name, ip, mac, username</code> — mac and username are optional (<code>FRONTDESK-LAP, 192.168.21.90</code> also works). <b>Or just paste a plain IP per line</b> (e.g. <code>192.168.21.90</code>) and a name is auto-generated. Tab/space-separated exports also work — e.g. <code>192.168.30.44  CPPLUS  coordinator gf</code> — everything after the IP becomes the name. Paste a file's contents too.</div>
+<div style="margin-top:8px;">
+<input accept=".txt,.csv,.tsv,.xlsx,.xls" id="bulkDeviceFileInput" type="file"/>
+<select id="bulkDeviceFormatSelect" style="margin-left:8px;max-width:230px" title="Choose how the file should be read"><option value="auto">Format: Auto-detect</option><option value="table">Format: Choose columns…</option></select>
+</div>
+<textarea id="bulkDeviceArea" placeholder="FRONTDESK-LAP, 192.168.21.90, AA:BB:CC:DD:EE:FF, RECEPTION
+BACKOFFICE-PC, 192.168.21.91
+192.168.21.92
+192.168.21.93" style="min-height:150px; margin-top:10px;"></textarea>
+<div class="device-actions" style="margin-top:8px;">
+<button class="btn admin-action" id="bulkAddDevicesBtn" type="button">Bulk add</button>
+<button class="btn ghost" id="bulkDeviceClearBtn" type="button">Clear</button>
+<span class="hint" id="bulkDeviceFeedback" style="margin:0;"></span>
+</div>
+</div>
+<div class="card">
+<div class="device-bulk-toolbar">
+<div class="device-bulk-left">
+<label class="device-select-all">
+<input aria-label="Select all visible devices" id="deviceSelectAll" type="checkbox"/>
+<span>Select all visible</span>
+</label>
+<span class="device-selection-count" id="deviceSelectionCount">0 selected</span>
+</div>
+<div class="device-bulk-right">
+<button class="btn small ghost" id="deviceClearSelectionBtn" type="button">Clear selection</button>
+<button class="btn small device-delete-selected" disabled="" id="deviceDeleteSelectedBtn" type="button">🗑 Delete selected</button>
+</div>
+</div>
+<div class="hint" style="margin:-3px 0 10px;">Select one, several, or all visible devices. Delete is available to Administrator only.</div>
+<div class="table-scroll devices-table-wrap" style="max-height:520px;">
+<table class="devices-table">
+<thead><tr><th>NAME</th><th>IP ADDRESS</th><th>MAC ADDRESS</th></tr></thead>
+<tbody id="devicesTableBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- DAILY USAGE MANAGER: Firebase-backed daily host + application records -->
+<section class="view" id="view-dailymanager">
+<div class="topbar">
+<div>
+<h2>Application Usage</h2>
+<p>Upload daily application usage to Firebase. Data is saved day-by-day and linked to Host Name + IP + Date + Branch.</p>
+</div>
+<span class="pill" id="dmBranchPill">All Branches</span>
+</div>
+<div class="card">
+<div aria-label="Application usage sections" class="daily-manager-tabs" role="tablist">
+<button class="daily-manager-tab" data-dm-tab="host" id="dmTabHost" style="display:none" type="button">Host Usage</button>
+<button class="daily-manager-tab active" data-dm-tab="app" id="dmTabApp" type="button">Application Usage</button>
+</div>
+<div class="dm-toolbar">
+<div><label for="dmBranch">Branch</label>
+<select id="dmBranch"><option value="all">All Branches</option><option value="chennai">Chennai</option><option value="bangalore">Bangalore</option><option value="hosur">Hosur</option></select>
+</div>
+<div><label for="dmFrom">From Date</label><input id="dmFrom" type="date"/></div>
+<div><label for="dmTo">To Date</label><input id="dmTo" type="date"/></div>
+<div><label for="dmSearch">Search Host / IP / Application</label><input id="dmSearch" placeholder="Host name, IP, app..." type="text"/></div>
+<div class="dm-actions">
+<input accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv" id="dmCsvInput" style="display:none" type="file"/>
+<select id="dmFormatSelect" style="max-width:190px" title="Choose how the file should be read"><option value="auto">Format: Auto-detect</option><option value="table">Format: Choose columns…</option></select>
+<button class="btn small" id="dmUploadBtn" type="button">⬆ Upload CSV / Excel</button>
+<button class="btn small ghost" id="dmAppExcelBtn" type="button">⬇ App Excel</button>
+<button class="btn small ghost" id="dmTemplateBtn" type="button">⬇ CSV Template</button>
+<button class="btn danger small admin-action" id="dmClearAppBtn" type="button">🗑 Clear All Saved Data</button>
+</div>
+</div>
+<div class="dm-note" id="dmStatus">Application Usage upload is separate from Host Usage. CSV columns: Date, Branch (optional), Host, Application, App_Usage_GB. Upload one day at a time. Existing dates remain saved. If the same Date + IP + Application is uploaded again, only that application record for that day is refreshed; other days are not removed.</div>
+</div>
+<div class="dm-kpis">
+<div class="dm-kpi"><div class="n" id="dmAppTotal">0 GB</div><div class="l">Application Usage Total</div></div>
+<div class="dm-kpi"><div class="n" id="dmSelectedDayTotal">0 GB</div><div class="l">Selected Day Application Usage</div></div>
+<div class="dm-kpi"><div class="n" id="dmDayCount">0</div><div class="l">Days Saved</div></div>
+</div>
+<div class="card dm-chart-card">
+<div class="dm-chart-head">
+<div>
+<h3 style="margin:0 0 4px;">Application Usage — Day Wise</h3>
+<div class="hint">Uploaded CSV data is grouped by date. Select a date to see that day's application usage and host/IP details below.</div>
+</div>
+<div class="dm-chart-filter">
+<label for="dmDateSelect">Select Date</label>
+<select id="dmDateSelect"><option value="">All Dates</option></select>
+</div>
+</div>
+<div class="dm-chart-wrap"><canvas id="dmDailyAppChart"></canvas></div>
+<div class="dm-table-wrap dm-day-table-wrap">
+<table class="dm-table" style="min-width:700px;">
+<thead><tr><th>Date</th><th>Branch</th><th>Application Usage</th><th>Records</th><th>Top Application</th></tr></thead>
+<tbody id="dmDailyBody"></tbody>
+</table>
+</div>
+</div>
+<div class="card" id="dmHostPanel" style="margin-top:14px;display:none">
+<div class="topbar" style="margin-bottom:10px;">
+<div><h3>Host Usage — Host Name + IP + Daily Usage</h3><p>Host names come from the branch Device Directory. Edit a name below and save it to Firebase.</p></div>
+<button class="btn small" id="dmSaveNamesBtn" type="button">Save Host Names</button>
+</div>
+<div class="dm-table-wrap"><table class="dm-table"><thead><tr><th>Date</th><th>Branch</th><th>Host Name</th><th>IP Address</th><th>Usage</th><th>Status</th></tr></thead><tbody id="dmHostBody"></tbody></table></div>
+</div>
+<div class="card" id="dmAppPanel" style="margin-top:14px;">
+<div class="topbar" style="margin-bottom:10px;">
+<div><h3>Application Usage</h3><p>Upload and view application usage by Date + Branch + Host Name + IP. Application records are stored separately in Firebase.</p></div>
+</div>
+<div class="dm-table-wrap"><table class="dm-table"><thead><tr><th>Date</th><th>Branch</th><th>Host Name</th><th>IP Address</th><th>Application</th><th>Usage</th></tr></thead><tbody id="dmAppBody"></tbody></table></div>
+</div>
+</section>
+<!-- HOST USAGE DASHBOARD -->
+<section class="view" id="view-hostdash">
+<div class="topbar">
+<div>
+<h2>Host Usage Dashboard</h2>
+<p>Filter by host or username, then drill into totals, year/month trends, and per-app usage.</p>
+</div>
+</div>
+<div class="card">
+<h3>Filters</h3>
+<div class="auto-grid">
+<div class="host-search-field">
+<label for="hdHost">Search Host / IP / MAC / Username</label>
+<div class="host-search-wrap">
+<input autocomplete="off" id="hdHost" placeholder="e.g. 3.2 GB" type="text"/>
+</div>
+</div>
+<div>
+<label for="hdUsername">Select Username (optional)</label>
+<select id="hdUsername"><option value="">All usernames</option></select>
+</div>
+<div>
+<label for="hdBranch">Branch of selected host (auto)</label>
+<select aria-label="Branch of selected host" id="hdBranch">
+<option value="all">All Branches</option>
+<option value="chennai">Chennai</option>
+<option value="bangalore">Bangalore</option>
+<option value="hosur">Hosur</option>
+<option value="—">—</option>
+<option value="Multiple branches">Multiple branches</option>
+<option value="No matching branch">No matching branch</option>
+</select>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Usage Summary <span class="hint" style="margin:0; display:inline;">(all-time, matching filters above)</span></h3>
+<div class="stat-row" style="grid-template-columns:repeat(4,1fr); margin-top:12px;">
+<div class="stat"><div class="n" id="hdTotal">0 GB</div><div class="l">Total usage</div></div>
+<div class="stat"><div class="n" id="hdDays">0</div><div class="l">Days reported</div></div>
+<div class="stat"><div class="n" id="hdAvg">0 GB</div><div class="l">Average / day</div></div>
+<div class="stat"><div class="n" id="hdHigh">0 GB</div><div class="l">Highest single day</div></div>
+<div class="stat"><div class="n" id="hdLow">0 GB</div><div class="l">Lowest single day</div></div>
+<div class="stat"><div class="n" id="hdFirst">—</div><div class="l">First reported date</div></div>
+<div class="stat"><div class="n" id="hdLast">—</div><div class="l">Last reported date</div></div>
+</div>
+</div>
+<div class="card daily-date-card">
+<h3>Daily usage — select date</h3>
+<div class="hint">Pick a date to instantly show the usage recorded for that day. From and To can also be used for a date range.</div>
+<div class="daily-date-panel">
+<div class="daily-date-field">
+<label for="hdFromDate">FROM</label>
+<input aria-label="From date" id="hdFromDate" type="date"/>
+</div>
+<div class="daily-date-field">
+<label for="hdToDate">TO</label>
+<input aria-label="To date" id="hdToDate" type="date"/>
+</div>
+</div>
+<div class="daily-selected">
+<div class="stat">
+<div class="n" id="hdSelectedDayUsage">0 GB</div>
+<div class="l" id="hdSelectedDayLabel">Selected day usage</div>
+</div>
+<div class="stat">
+<div class="n" id="hdSelectedDayRecords">0</div>
+<div class="l">Records</div>
+</div>
+</div>
+<div class="daily-day-title">
+<strong id="hdSelectedDateTitle">Select a date</strong>
+<span class="date-badge" id="hdSelectedDateBadge">—</span>
+</div>
+<div class="daily-table-wrap">
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>IP Address</th>
+<th>Username</th>
+<th>Branch</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody id="hdDailyRecordsBody"></tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<h3>Drill down by year / month</h3>
+<div class="two-col" style="margin:12px 0 16px;">
+<div><label for="hdYear">Select Year</label><select id="hdYear"></select></div>
+<div>
+<label for="hdMonth">Select Month</label>
+<select id="hdMonth">
+<option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+<option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
+<option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+<option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+</select>
+</div>
+</div>
+<div class="stat-row" style="grid-template-columns:1fr 1fr;">
+<div class="stat"><div class="n" id="hdYearMonth">0 GB</div><div class="l">Usage for filters + year + month</div></div>
+<div class="stat"><div class="n" id="hdYearOnly">0 GB</div><div class="l">Usage for filters + year</div></div>
+</div>
+<h3 style="margin-top:18px; font-size:14px;">Monthly usage breakdown</h3>
+<div class="hint">Filters above + selected year.</div>
+<div class="table-scroll" style="max-height:340px; margin-top:8px;">
+<table>
+<thead><tr><th>Month</th><th>Usage (GB)</th></tr></thead>
+<tbody id="hdMonthlyBody"></tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<h3>Application Usage Breakdown <span class="hint" style="margin:0; display:inline;">(includes uploaded Application Usage CSV data)</span></h3>
+<div class="stat-row" style="grid-template-columns:1fr 1fr; margin:12px 0 16px;">
+<div class="stat"><div class="n" id="hdTopApp">—</div><div class="l">Most used application</div></div>
+<div class="stat"><div class="n" id="hdTopAppGB">0 GB</div><div class="l">Usage of most used application</div></div>
+</div>
+<div style="height:280px; position:relative; margin-bottom:16px;">
+<canvas id="hdAppPieChart"></canvas>
+</div>
+<div class="table-scroll" style="max-height:340px;">
+<table>
+<thead><tr><th>Date</th><th>Location</th><th>IP Address</th><th>Host Name</th><th>Application</th><th>Usage (GB)</th><th style="width:16%">Share</th><th style="width:100px">Status</th><th class="admin-action-col" style="width:12%"></th></tr>
+</thead>
+<tbody id="hdAppBody"></tbody>
+</table>
+</div>
+</div>
+<div class="card" id="appDrilldownCard">
+<h3>Application → IP → Host Drill-down</h3>
+<div class="hint">Select an application to see which firewall IPs/hosts consumed the data.</div>
+<div class="hint" id="appDrillSourceNote" style="margin-top:6px;">
+          IP-wise values are shown only when the application record contains a real source IP.
+          A "sophos-firewall-aggregate" row means the imported Sophos report was branch-wide and did not contain per-IP data.
+        </div>
+<div class="auto-grid" style="margin:12px 0 8px;">
+<div>
+<label for="appDrillSelect">Application</label>
+<select id="appDrillSelect">
+<option value="">Select application…</option>
+</select>
+</div>
+<div class="stat">
+<div class="n" id="appDrillTotal">0 GB</div>
+<div class="l">Selected app usage</div>
+</div>
+</div>
+<div class="table-scroll" style="max-height:420px; margin-top:8px;">
+<table>
+<thead>
+<tr>
+<th>Date</th><th>Location</th><th>IP Address</th><th>Host / User</th>
+<th>Application</th><th>Usage</th><th>Share</th>
+</tr>
+</thead>
+<tbody id="appDrillBody">
+<tr><td class="hint" colspan="7">Select an application to view details.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="topbar" style="margin-top:6px;">
+<div>
+<h2 style="font-size:17px;">Branch Overview — <span id="hdBranchName">—</span></h2>
+<p>Whole-branch totals, unaffected by the host/username filters above. Switch branch from the sidebar selector.</p>
+</div>
+</div>
+<div class="grid-2">
+<div class="card">
+<h3>Branch Summary</h3>
+<div class="stat-row" style="grid-template-columns:1fr 1fr; margin-top:10px;">
+<div class="stat"><div class="n" id="brTotal">0 GB</div><div class="l">Total usage</div></div>
+<div class="stat"><div class="n" id="brRecords">0</div><div class="l">Number of records</div></div>
+<div class="stat"><div class="n" id="brAvg">0 GB</div><div class="l">Average usage</div></div>
+<div class="stat"><div class="n" id="brHigh">0 GB</div><div class="l">Highest single usage</div></div>
+</div>
+</div>
+<div class="card">
+<h3>Top Applications <span class="hint" style="margin:0; display:inline;">(branch-wide)</span></h3>
+<div class="table-scroll" style="max-height:230px; margin-top:10px;">
+<table>
+<thead><tr><th>Application</th><th>Usage (GB)</th></tr></thead>
+<tbody id="brAppBody"></tbody>
+</table>
+</div>
+<div class="hint" style="margin-top:8px;">Tagged per host/day from the "Top application" field on the Add Data page — separate from the granular per-app log above.</div>
+</div>
+</div>
+<div class="card">
+<h3>Drill down by year / month <span class="hint" style="margin:0; display:inline;">(optional, branch-wide)</span></h3>
+<div class="hint">Uses the same Year / Month picked above.</div>
+<div class="stat-row" style="grid-template-columns:1fr 1fr; margin-top:10px;">
+<div class="stat"><div class="n" id="brYear">0 GB</div><div class="l">Usage for branch + year</div></div>
+<div class="stat"><div class="n" id="brYearMonth">0 GB</div><div class="l">Usage for branch + year + month</div></div>
+</div>
+</div>
+<div class="card">
+<h3>Host Coverage</h3>
+<div class="auto-grid" style="margin:10px 0 4px;">
+<div><label for="fixedHostsInput">Total fixed hosts</label><input class="admin-action" id="fixedHostsInput" min="0" step="1" type="number"/></div>
+<button class="btn small admin-action" id="saveFixedHostsBtn" type="button">Save</button>
+<span class="hint" id="fixedHostsFeedback" style="margin:0;"></span>
+</div>
+<div class="stat-row" style="grid-template-columns:repeat(4,1fr); margin-top:10px;">
+<div class="stat"><div class="n" id="covTotal">1500</div><div class="l">Total fixed hosts</div></div>
+<div class="stat"><div class="n" id="covReported">0</div><div class="l">Hosts reported so far</div></div>
+<div class="stat"><div class="n" id="covRemaining">0</div><div class="l">Hosts not yet reported</div></div>
+<div class="stat"><div class="n" id="covPct">0%</div><div class="l">Coverage %</div></div>
+</div>
+</div>
+<div class="card">
+<h3>Full Records <span class="hint" style="margin:0; display:inline;">(filters above, selected scope)</span></h3>
+<div class="hint">Every underlying usage row, with derived fields — export the whole thing from the Full Report page for Excel.</div>
+<div class="table-scroll" style="max-height:400px; margin-top:10px;">
+<table>
+<thead><tr>
+<th>Date</th><th>Branch</th><th>Host</th><th>IP Address</th><th>Username</th><th>Usage</th><th>Usage_GB</th>
+<th>Usage %</th><th>Year</th><th>Month</th><th>Day</th><th>Top App</th><th>Top App (GB)</th><th>First Report</th>
+</tr></thead>
+<tbody id="hdFullRecordsBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- MERGED FIREWALL DASHBOARD -->
+<section class="view" id="view-firewall">
+<div class="fw-header">
+<div>
+<div class="fw-eyebrow">Live monitoring · Firewall traffic</div>
+<div class="fw-title" id="fwPageTitle">Chennai Firewall Usage</div>
+<div class="fw-sub" id="fwPageSub">Chennai branch — bandwidth, hosts and usage. This page stays on the selected branch after refresh.</div>
+</div>
+<div class="fw-actions">
+<button class="fw-share-btn" id="fwManagerShareBtn" title="Create a self-contained HTML copy with the current branch data embedded" type="button">↗ Send to Manager (with data)</button>
+<button class="fw-share-btn ghost" id="fwExportDataBtn" title="Export selected branch data, or all branch data when All Branches is selected" type="button">⬇ Export JSON Data</button>
+<button class="fw-share-btn ghost" id="fwImportDataBtn" title="One-time upload: import branch or all-branches JSON data" type="button">⬆ One-Time JSON Upload</button>
+<input accept=".json,application/json" id="fwImportDataInput" style="display:none;" type="file"/>
+<div class="fw-clock">
+<span class="fw-connection-pill" id="fwConnectionPill" title="Checks the dashboard's Firebase data connection">● Data link: checking…</span>
+            Last refreshed<br/><span id="fwClock">--:--:--</span>
+</div>
+</div>
+</div>
+<div aria-label="Firewall branch selector" class="fw-branch-switcher" id="fwBranchSwitcher"></div>
+<div class="fw-kpis">
+<div class="fw-kpi"><div class="fw-bar"></div><div class="fw-kpi-label">Active hosts</div><div class="fw-kpi-value" id="fwHosts">0</div><div class="fw-kpi-foot" id="fwHostsFoot">—</div></div>
+<div class="fw-kpi"><div class="fw-bar"></div><div class="fw-kpi-label">Total users</div><div class="fw-kpi-value" id="fwUsers">0</div><div class="fw-kpi-foot">active on network</div></div>
+<div class="fw-kpi blue"><div class="fw-bar"></div><div class="fw-kpi-label">Total usage</div><div class="fw-kpi-value"><span id="fwUsage">0</span><span class="fw-kpi-unit" id="fwUsageUnit">GB</span></div><div class="fw-kpi-foot">firewall master data</div></div>
+<div class="fw-kpi amber"><div class="fw-bar"></div><div class="fw-kpi-label">Peak single usage</div><div class="fw-kpi-value"><span id="fwPeak">0</span><span class="fw-kpi-unit" id="fwPeakUnit">GB</span></div><div class="fw-kpi-foot" id="fwPeakHost">—</div></div>
+<div class="fw-kpi"><div class="fw-bar"></div><div class="fw-kpi-label">Avg usage / record</div><div class="fw-kpi-value"><span id="fwAvg">0</span><span class="fw-kpi-unit" id="fwAvgUnit">GB</span></div><div class="fw-kpi-foot" id="fwRecordFoot">—</div></div>
+</div>
+<div class="fw-grid">
+<div class="fw-panel">
+<div class="fw-panel-title">Branch locations <span class="fw-tag">3 sites</span></div>
+<div class="fw-map" id="fwMap"></div>
+<div class="fw-legend" id="fwLegend"></div>
+</div>
+<div class="fw-panel">
+<div class="fw-panel-title">Usage by branch <span class="fw-tag">GB · full period</span></div>
+<div class="fw-chart"><canvas id="fwBranchBar"></canvas></div>
+<div class="fw-note">Click a branch row below or use the main branch selector to change the active branch.</div>
+</div>
+</div>
+<div class="fw-grid">
+<div class="fw-panel">
+<div class="fw-panel-title" id="fwTrendTitle">14-day usage by branch <span class="fw-tag" id="fwTrendTag">Auto unit · total</span></div>
+<div class="fw-chart"><canvas id="fwTrendLine"></canvas></div>
+</div>
+<div class="fw-panel">
+<div class="fw-panel-title">Host coverage <span class="fw-tag">active vs registered</span></div>
+<div class="fw-chart"><canvas id="fwCoverageBar"></canvas></div>
+</div>
+</div>
+<div class="fw-panel">
+<div class="fw-panel-title" id="fwBranchSummaryTitle">Branch summary <span class="fw-tag">click to select</span></div>
+<div class="fw-table-scroll">
+<table class="fw-branch-table">
+<thead><tr><th>Branch</th><th>Active hosts</th><th>Registered</th><th>Users</th><th>Usage</th><th>Peak</th><th>Avg</th></tr></thead>
+<tbody id="fwBranchTable"></tbody>
+</table>
+</div>
+</div>
+<div class="fw-panel">
+<div class="fw-panel-title">Selected branch overview <span class="fw-tag" id="fwSelectedTag">Chennai</span></div>
+<div class="fw-coverage">
+<div class="fw-mini"><b id="fwSelUsage">0 GB</b><span>Total usage</span></div>
+<div class="fw-mini"><b id="fwSelRecords">0</b><span>Records</span></div>
+<div class="fw-mini"><b id="fwSelHosts">0</b><span>Active hosts</span></div>
+</div>
+</div>
+<div class="fw-panel">
+<div class="fw-panel-title">Top usage records <span class="fw-tag">selected branch</span></div>
+<div class="fw-table-scroll">
+<table class="fw-branch-table">
+<thead><tr><th>Host</th><th>IP Address</th><th>Username</th><th>Branch</th><th>Date</th><th>Usage</th><th>Status</th></tr></thead>
+<tbody id="fwHostTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="view" id="view-networkdiagram">
+<div class="page-head">
+<div>
+<div class="eyebrow">NETWORK / INFRASTRUCTURE</div>
+<h2>Network Diagram</h2>
+<p class="sub">Editable version of Excel Sheet 2 — move devices, add nodes, create links, and save the layout.</p>
+</div>
+</div>
+<div class="network-diagram-toolbar">
+<div class="network-diagram-tabs">
+<button class="btn small active" id="networkEditTab" type="button">✎ Editable Diagram</button>
+<button class="btn small ghost" id="networkRefTab" type="button">▧ Excel Sheet 2 Reference</button>
+</div>
+<button class="btn small" id="networkAddNodeBtn" type="button">＋ Add Node</button>
+<button class="btn small" id="networkAddLinkBtn" type="button">↗ Draw Line</button>
+<button class="btn small danger" id="networkClearLinksBtn" title="Delete all existing lines (devices stay)" type="button">🗑 Clear All Lines</button>
+<div class="network-line-palette" id="networkLinePalette" title="Choose line colour">
+<button class="network-color-btn active" data-color="#FFD400" type="button"><span class="swatch yellow"></span>Fiber (Yellow)</button>
+<button class="network-color-btn" data-color="#111827" type="button"><span class="swatch black"></span>CAT6 (Black)</button><button class="network-color-btn" data-color="#EF4444" title="Red" type="button"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#EF4444;box-shadow:0 0 8px #EF4444"></span></button><button class="network-color-btn" data-color="#F97316" title="Orange" type="button"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#F97316;box-shadow:0 0 8px #F97316"></span></button><button class="network-color-btn" data-color="#22C55E" title="Green" type="button"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#22C55E;box-shadow:0 0 8px #22C55E"></span></button><button class="network-color-btn" data-color="#3B82F6" title="Blue" type="button"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#3B82F6;box-shadow:0 0 8px #3B82F6"></span></button><button class="network-color-btn" data-color="#06B6D4" title="Cyan" type="button"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#06B6D4;box-shadow:0 0 8px #06B6D4"></span></button><button class="network-color-btn" data-color="#A855F7" title="Purple" type="button"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#A855F7;box-shadow:0 0 8px #A855F7"></span></button><button class="network-color-btn" data-color="#EC4899" title="Pink" type="button"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#EC4899;box-shadow:0 0 8px #EC4899"></span></button><button class="network-color-btn" data-color="#F8FAFC" title="White" type="button"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#F8FAFC;box-shadow:0 0 8px #F8FAFC"></span></button><button class="network-color-btn" data-color="#FF00FF" id="ndCustomBtn" title="Pick any colour" type="button"><input id="ndCustomColor" style="width:24px;height:20px;padding:0;border:0;background:none;vertical-align:middle;cursor:pointer" type="color" value="#ff00ff"/></button>
+</div>
+<button class="btn small" id="networkImportBtn" title="Upload an Excel sheet and build the diagram from it" type="button">📥 Import Excel</button>
+<button class="btn small ghost" id="networkTemplateBtn" title="Download a sample Excel format" type="button">📄 Template</button>
+<input accept=".xlsx,.csv" id="networkImportFile" style="display:none" type="file"/>
+<button class="btn small ghost" id="networkSaveBtn" type="button">💾 Save</button>
+<button class="btn small ghost" id="networkResetBtn" type="button">↺ Reset</button>
+<button class="btn small ghost" id="networkExportBtn" type="button">⇩ Export JSON</button>
+<div class="network-view-switch"><button class="btn small active" onclick="this.classList.add('active');this.nextElementSibling.classList.remove('active');document.getElementById('networkCanvas').style.transform='perspective(1500px) rotateX(0deg)';" type="button">3D View</button><button class="btn small ghost" onclick="this.classList.add('active');this.previousElementSibling.classList.remove('active');document.getElementById('networkCanvas').style.transform='none';" type="button">2D View</button></div><span class="network-diagram-status" id="networkDiagramStatus">Excel Sheet 2 loaded</span>
+</div>
+<div class="network-diagram-layout" id="networkEditLayout">
+<div class="network-diagram-card">
+<div class="network-diagram-head">
+<strong>Editable Network Topology</strong>
+<span class="mono" style="font-size:10px;color:var(--muted)">Drag nodes • click a node/link to edit</span>
+</div>
+<div class="network-diagram-workspace" id="networkWorkspace">
+<div class="network-3d-badge">3D TOPOLOGY</div>
+<div class="network-3d-legend"><div><i class="fiber-dot"></i> Fiber Cable (Yellow)</div><div><i class="path-dot"></i> CAT6 Cable (Black)</div></div><div class="network-compass"><span>S</span></div>
+<div aria-hidden="true" class="network-selection-float" id="networkSelectionFloat">
+<button id="networkFloatDelete" type="button">🗑 Delete</button>
+<button id="networkFloatYellow" type="button"><span class="float-swatch yellow"></span>Fiber</button>
+<button id="networkFloatBlack" type="button"><span class="float-swatch black"></span>CAT6</button><input id="networkFloatColor" style="width:34px;height:30px;padding:0;border:0;background:none;cursor:pointer" title="Any colour for selected line" type="color" value="#ef4444"/>
+</div>
+<div class="network-canvas" id="networkCanvas">
+<svg class="network-links" id="networkLinksSvg" preserveaspectratio="none" viewbox="0 0 1450 900"></svg>
+<div id="networkNodesLayer"></div>
+</div>
+</div>
+</div>
+<div class="network-diagram-card network-side">
+<h3>Selected Object</h3>
+<div class="network-selected-empty" id="networkSelectedEmpty">Select a device or link.</div>
+<div id="networkNodeEditor" style="display:none">
+<div class="field"><label>Device / Room Name</label><input id="networkNodeLabel" type="text"/></div>
+<div class="field"><label>Icon / Image</label><select id="networkNodeImage"></select></div>
+<div style="display:flex;align-items:center;gap:10px;margin:-2px 0 8px">
+<img alt="" id="networkImgPreview" style="width:64px;height:48px;object-fit:contain;border:1px solid rgba(96,165,250,.25);border-radius:8px;background:rgba(2,6,23,.6);padding:3px"/>
+<label style="font-size:11px;display:flex;align-items:center;gap:5px;cursor:pointer"><input checked="" id="networkImgRemoveBg" type="checkbox"/> Auto-remove white background</label>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+<button class="btn small ghost" id="networkImgAddBtn" title="Upload a new image and use it for this device" type="button">⬆ Add New</button>
+<button class="btn small ghost" id="networkImgReplaceBtn" title="Replace this device's image with an uploaded one" type="button">🔁 Replace</button>
+<button class="btn small ghost" id="networkImgRenameBtn" title="Rename the image chosen in the dropdown" type="button">✎ Rename</button>
+<button class="btn small ghost" id="networkImgRemoveBtn" title="Remove the image chosen in the dropdown from the list" type="button">🗑 Remove</button>
+<button class="btn small ghost" id="networkImgRestore" style="grid-column:1/-1;display:none" type="button">↺ Restore removed images</button>
+</div>
+<input accept="image/*" id="networkImgFile" style="display:none" type="file"/>
+<div class="mini-row">
+<div class="field"><label>X</label><input id="networkNodeX" type="number"/></div>
+<div class="field"><label>Y</label><input id="networkNodeY" type="number"/></div>
+</div>
+<div class="mini-row">
+<div class="field"><label>Width</label><input id="networkNodeW" type="number"/></div>
+<div class="field"><label>Height</label><input id="networkNodeH" type="number"/></div>
+</div>
+<button class="btn small" id="networkApplyNodeBtn" type="button">Apply Changes</button>
+<button class="btn small danger" id="networkDeleteNodeBtn" style="margin-top:6px" type="button">Delete Node</button>
+</div>
+<div id="networkLinkEditor" style="display:none">
+<div class="field"><label>From</label><select id="networkLinkSource"></select></div>
+<div class="field"><label>To</label><select id="networkLinkTarget"></select></div>
+<div class="field"><label>Line Colour</label><input id="networkLinkColor" type="color" value="#64748b"/></div>
+<div class="field nd-size-field">
+<label id="networkLinkSizeLabel">Cable Size</label>
+<div class="nd-size-row"><input id="networkLinkSizeRange" max="3" min="0.1" step="0.1" type="range"/><span class="nd-size-num"><input id="networkLinkSizeNum" inputmode="decimal" max="10" min="0.1" step="0.1" type="number"/><i>x</i></span></div>
+<button class="btn small ghost" id="networkLinkSizeAll" style="margin-top:6px;width:100%" type="button">Apply to all cables of this type</button>
+</div>
+<div id="networkLinkAttachBox" style="display:none;margin:2px 0 8px">
+<div id="networkLinkAttachInfo" style="font-size:11px;color:#9fb3cf;margin-bottom:6px;line-height:1.4"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<button class="btn small ghost" id="networkAttachBtn" title="Link the line ends to the nearest devices so they move together" type="button">🔗 Attach to devices</button>
+<button class="btn small ghost" id="networkDetachBtn" title="Make the line free-floating again" type="button">✂ Detach</button>
+</div>
+</div>
+<button class="btn small" id="networkApplyLinkBtn" type="button">Apply Link</button>
+<button class="btn small danger" id="networkDeleteLinkBtn" style="margin-top:6px" type="button">Delete Link</button>
+</div>
+<hr/>
+<h3>Quick Add</h3>
+<button class="btn small ghost" id="networkAddSwitchBtn" type="button">＋ Switch / Rack</button>
+<button class="btn small ghost" id="networkAddAPBtn" style="margin-top:6px" type="button">＋ Access Point</button>
+<button class="btn small ghost" id="networkAddServerBtn" style="margin-top:6px" type="button">＋ Server Rack</button>
+<button class="btn small ghost" id="networkAddRoomBtn" style="margin-top:6px" type="button">＋ Room / Location</button>
+<button class="btn small ghost" id="networkAddTPLinkBtn" style="margin-top:6px" type="button">＋ TP-Link Router</button>
+<button class="btn small ghost" id="networkAttachAllBtn" style="margin-top:6px" title="Attach every drawn line end that is next to a device — line positions do not change" type="button">🔗 Attach all lines to devices</button>
+<div class="hint">Changes are saved in this browser. Use <b>Save</b> after editing. The original Excel Sheet 2 is kept as a reference tab and is not modified.</div>
+</div>
+</div>
+<div class="network-diagram-card network-reference" id="networkReferencePanel">
+<div class="network-diagram-head"><strong>Excel Sheet 2 — Original Reference</strong><span class="mono" style="font-size:10px;color:var(--muted)">Source: uploaded workbook</span></div>
+<div class="ref-note">This is the original Sheet 2 layout. Use it to compare while editing the live diagram.</div>
+<img alt="Excel Sheet 2 network diagram reference" id="networkReferenceImage"/>
+</div>
+<div aria-hidden="true" class="network-add-modal" id="networkAddModal">
+<div aria-labelledby="networkAddTitle" aria-modal="true" class="network-add-card" role="dialog">
+<h3 id="networkAddTitle">Add Network Node</h3>
+<p>New nodes use the same 3D style and can be dragged anywhere on the topology.</p>
+<div class="network-add-grid">
+<div><label for="networkNewLabel">Device / Room Name</label><input autocomplete="off" id="networkNewLabel" placeholder="e.g. Main Switch" type="text"/></div>
+<div><label for="networkNewType">Node Type</label><select id="networkNewType"><option value="switch">Switch / Rack</option><option value="ap">Access Point</option><option value="server">Server</option><option value="router">Router / Firewall</option><option value="tplink">TP-Link Router (WiFi)</option><option value="room">Room / Location</option><option value="fiber">Fiber / ISP</option></select></div>
+</div>
+<div class="network-add-actions"><button class="btn small ghost" id="networkAddCancelBtn" type="button">Cancel</button><button class="btn small primary" id="networkAddCreateBtn" type="button">＋ Add Node</button></div>
+</div>
+</div>
+</section>
+<section class="view" id="view-admin">
+<div class="topbar">
+<div>
+<h2>Admin</h2>
+<p>Manage who can sign in, and monitor every login and action.</p>
+</div>
+</div>
+<div class="auth-tabs" id="adminSubTabs" style="max-width:360px;">
+<button class="auth-tab active" data-admintab="users" type="button">Manage users</button>
+<button class="auth-tab" data-admintab="activity" type="button">Activity log</button>
+</div>
+<!-- MANAGE USERS -->
+<div class="auth-panel active" id="adminpanel-users">
+<div class="card">
+<h3>Add a user</h3>
+<div class="hint">Give them a login ID and a starting password — they can change their password after signing in.</div>
+<div class="three-col" style="margin-bottom:4px;">
+<div><label>Login ID</label><input id="newUserId" placeholder="e.g. ganesh" type="text"/></div>
+<div><label>Display name</label><input id="newUserLabel" placeholder="e.g. Ganesh" type="text"/></div>
+<div>
+<label>Role</label>
+<select id="newUserRole">
+<option value="user">User (branch access only)</option>
+<option value="administrator">Administrator (full access)</option>
+</select>
+</div>
+<div>
+<label>Branch</label>
+<select id="newUserBranch">
+<option value="chennai">Chennai</option>
+<option value="bangalore">Bangalore</option>
+<option value="hosur">Hosur</option>
+</select>
+</div>
+</div>
+<div class="two-col" style="margin-top:10px;">
+<div><label>Starting password</label><input autocomplete="new-password" id="newUserPass" type="password"/></div>
+<div><label>Confirm password</label><input autocomplete="new-password" id="newUserPass2" type="password"/></div>
+</div>
+<div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
+<button class="btn" id="addUserBtn" type="button">+ Add user</button>
+<span class="hint" id="addUserFeedback" style="margin:0;"></span>
+</div>
+</div>
+<div class="card" id="resetPassCard" style="display:none;">
+<h3>Reset password for <span class="mono" id="resetPassTarget"></span></h3>
+<div class="two-col">
+<div><label>New password</label><input autocomplete="new-password" id="resetPassNew" type="password"/></div>
+<div><label>Confirm password</label><input autocomplete="new-password" id="resetPassConfirm" type="password"/></div>
+</div>
+<div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
+<button class="btn small" id="resetPassSaveBtn" type="button">Save new password</button>
+<button class="btn ghost small" id="resetPassCancelBtn" type="button">Cancel</button>
+<span class="hint" id="resetPassFeedback" style="margin:0;"></span>
+</div>
+</div>
+<div class="card">
+<h3>All accounts</h3>
+<div class="table-scroll" style="max-height:420px;">
+<table>
+<thead><tr><th>Login ID</th><th>Name</th><th style="width:22%">Role</th><th>Last login</th><th style="width:22%"></th></tr></thead>
+<tbody id="usersTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- ACTIVITY LOG -->
+<div class="auth-panel" id="adminpanel-activity">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
+<div>
+<h3 style="margin-bottom:6px;">Full activity log</h3>
+<div class="hint">Every login, upload, Excel download, report view, and data change — newest first.</div>
+</div>
+<button class="btn small" id="downloadActivityExcelBtn" title="Download the complete activity log as Excel" type="button">⬇ Download Excel</button>
+</div>
+<div class="table-scroll" style="max-height:560px;">
+<table>
+<thead><tr><th style="width:20%">When</th><th style="width:16%">User</th><th style="width:20%">Action</th><th>Details</th></tr></thead>
+<tbody id="historyTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<!-- OVERALL REPORT (full page) -->
+<section class="view" id="view-report">
+<div class="topbar">
+<div>
+<h2>Overall usage report</h2>
+<p id="reportGeneratedAt">Every day, every host, added together.</p>
+</div>
+<div style="display:flex; gap:10px;">
+<button class="btn ghost" id="printReportBtn" type="button">⬇ Download / Save PDF</button>
+<button class="btn ghost" id="fullReportExcelBtn" type="button">⬇ Download Excel</button>
+<button class="btn ghost" id="backToDashBtn" type="button">← Back to Dashboard</button>
+</div>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="n" id="repTotal">0 GB</div><div class="l">Total logged, all-time</div></div>
+<div class="stat"><div class="n" id="repDays">0</div><div class="l">Days logged</div></div>
+<div class="stat"><div class="n" id="repHosts">0</div><div class="l">Hosts with usage</div></div>
+<div class="stat"><div class="n" id="repTop">—</div><div class="l">Heaviest host overall</div></div>
+</div>
+<div class="card" id="fullReportCenter" style="margin-bottom:18px;">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+<div>
+<h3 style="margin-bottom:5px;">Full Report &amp; Backup Center</h3>
+<div class="hint">One place for Chennai, Bangalore and Hosur. The report refreshes automatically; Excel/PDF can be generated here, and manual email is handled through your normal Gmail compose window.</div>
+</div>
+<span class="pill" id="frcOverallStatus">Ready</span>
+</div>
+<div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
+<div class="stat"><div class="n" id="frcBranches">3</div><div class="l">Branches in report</div></div>
+<div class="stat"><div class="n" id="frcRecords">0</div><div class="l">Firebase usage records</div></div>
+<div class="stat"><div class="n" id="frcTotal">0 GB</div><div class="l">Total usage</div></div>
+<div class="stat"><div class="n" id="frcLastBackup">—</div><div class="l">Last backup</div></div>
+</div>
+<div style="margin-top:18px;">
+<h4 style="margin-bottom:10px;">Report process</h4>
+<div id="frcProcess" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+<div class="card frc-step"><b>1. Firebase</b><span>Read shared branch data</span></div>
+<div class="card frc-step"><b>2. Validate</b><span>Check Chennai / Bangalore / Hosur data</span></div>
+<div class="card frc-step"><b>3. Summarize</b><span>Usage, devices, hosts and dates</span></div>
+<div class="card frc-step"><b>4. Generate</b><span>Create full report and backup JSON</span></div>
+<div class="card frc-step"><b>5. Deliver</b><span>Excel/PDF download and manual Gmail email</span></div>
+</div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+<button class="btn" id="frcGenerateBtn" type="button">↻ Generate Full Report</button>
+<button class="btn ghost" id="frcBackupBtn" type="button">⇩ Firebase Backup JSON</button>
+<button class="btn ghost" id="frcPrintBtn" type="button">🖨 Print / Save PDF</button>
+<button class="btn ghost" id="frcExcelBtn" type="button">⇩ Download Excel</button>
+<button class="btn ghost" id="frcSendBtn" type="button">✉ Send Automation Now</button>
+</div>
+<div class="card" style="margin-top:16px;background:rgba(255,255,255,.025);">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;">
+<div><b>Manual Email</b><div class="hint" style="margin-top:4px;">Generate the report files, then open Gmail with the recipient and message already filled.</div></div>
+<span class="pill">Manual mode</span>
+</div>
+<div class="frc-mail-grid" style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+<div>
+<label class="hint" for="frcManualEmail">Email address</label>
+<input autocomplete="email" id="frcManualEmail" placeholder="example@gmail.com" type="email" value=""/>
+</div>
+<div>
+<label class="hint" for="frcManualMonth">Report month</label>
+<input id="frcManualMonth" type="month"/>
+</div>
+</div>
+<div class="frc-mail-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+<button class="btn" id="frcShareBtn" type="button">✉ Share Excel to Gmail (auto-attach)</button>
+<button class="btn ghost" id="frcManualSendBtn" type="button">✉ Open Gmail (no attachment)</button>
+<button class="btn ghost" id="frcExcelBtn" type="button">⇩ Download Excel</button>
+<button class="btn ghost" id="frcPrintBtn2" type="button">🖨 Save PDF</button>
+</div>
+<details style="margin-top:12px;">
+<summary style="cursor:pointer;font-weight:600;">Optional: send in the background with Excel + PDF (needs one-time Apps Script setup)</summary>
+<ol class="hint" style="margin:10px 0 8px 18px;line-height:1.7;">
+<li>Open <b>script.google.com</b> → New project → delete the default code → paste the script below.</li>
+<li>Change <code>SECRET</code> to your own long random text, then Save.</li>
+<li><b>Deploy → New deployment → Web app</b> — Execute as: <b>Me</b>, Who has access: <b>Anyone</b>. Allow the Gmail permission.</li>
+<li>Copy the URL ending in <code>/exec</code> into <b>Mailer URL</b> above, and the same secret into <b>Secret token</b>.</li>
+</ol>
+<div class="frc-mail-grid" style="margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+<div>
+<label class="hint" for="frcEndpoint">Mailer URL (Apps Script Web App, ends with /exec)</label>
+<input autocomplete="off" id="frcEndpoint" placeholder="https://script.google.com/macros/s/.../exec" type="url"/>
+</div>
+<div>
+<label class="hint" for="frcToken">Secret token (same as in the script)</label>
+<input autocomplete="off" id="frcToken" placeholder="secret token" type="password"/>
+</div>
+</div>
+<div style="margin:10px 0;"><button class="btn" id="frcAutoSendBtn" type="button">✉ Send Email with Excel + PDF (Auto)</button></div>
+<button class="btn small ghost" id="frcCopyScriptBtn" type="button">Copy script</button>
+<textarea id="frcScriptCode" readonly="" spellcheck="false" style="width:100%;height:220px;margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px;">/**
+ * NOC Dashboard mailer - Google Apps Script Web App
+ * Receives Excel + PDF (base64) from the dashboard and emails them as attachments.
+ * SETUP: script.google.com &gt; New project &gt; paste this &gt; change SECRET &gt; Save
+ * Deploy &gt; New deployment &gt; Web app &gt; Execute as: Me, Who has access: Anyone
+ * Allow Gmail permission, then copy the /exec URL into the dashboard.
+ */
+var SECRET = 'CHANGE-THIS-TO-A-LONG-RANDOM-TEXT';
+// Optional: only these recipients are allowed. Leave [] to allow any address.
+var ALLOWED_RECIPIENTS = [];
+
+function doPost(e) {
+  try {
+    var req = JSON.parse(e.postData.contents);
+    if (req.token !== SECRET) return out_({ ok: false, error: 'Invalid token' });
+    if (req.action !== 'sendReport') return out_({ ok: false, error: 'Unknown action' });
+
+    var to = String(req.recipient || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return out_({ ok: false, error: 'Invalid recipient' });
+    if (ALLOWED_RECIPIENTS.length &amp;&amp; ALLOWED_RECIPIENTS.indexOf(to) === -1)
+      return out_({ ok: false, error: 'Recipient not allowed' });
+
+    var files = (req.attachments || []).map(function (a) {
+      return Utilities.newBlob(Utilities.base64Decode(a.data), a.mimeType, a.filename);
+    });
+    if (!files.length) return out_({ ok: false, error: 'No attachments received' });
+
+    GmailApp.sendEmail(to, req.subject || 'NOC Monthly Report', req.message || '', {
+      attachments: files,
+      name: 'NOC Dashboard'
+    });
+    return out_({ ok: true });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  }
+}
+
+function doGet() { return out_({ ok: true, info: 'NOC mailer is running' }); }
+
+function out_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+</textarea>
+</details>
+<div class="hint" style="margin-top:12px;"><b>Share Excel to Gmail (auto-attach)</b>: on your phone this opens the share sheet — choose <b>Gmail</b> and the Excel is already attached (type the recipient and press Send). Gmail links alone cannot attach files, so this share method is the no-setup way. On a PC browser that has no Gmail share option, it downloads the Excel and opens Gmail for you to attach.</div>
+</div>
+<div aria-live="polite" class="hint" id="frcMessage" style="margin-top:12px;"></div>
+</div>
+<div class="card report-chart-card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+<div>
+<h3 style="margin-bottom:4px;">Usage by Branch</h3>
+<div class="hint">Circular view of total bandwidth usage across Chennai, Bangalore and Hosur.</div>
+</div>
+<span class="pill">Usage (GB)</span>
+</div>
+<div class="hint" style="margin-top:6px;">Shows which location consumed how much of the total.</div>
+<div id="reportUsageChartWrap" style="height:340px;margin-top:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;"><div id="reportCircleChart" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div></div>
+<div id="reportAnalysis" style="margin-top:16px;"></div>
+</div>
+<div class="card">
+<h3>Every host — total usage across all logged days</h3>
+<div class="hint">Sorted heaviest to lightest. This is the complete history, not limited to one month or one day. <b>Days seen</b> = number of days that host had usage logged. <b>Avg. per day</b> = total usage ÷ days seen.</div>
+<div class="table-scroll" style="max-height:70vh;">
+<table>
+<thead><tr><th>#</th><th>Location</th><th>Host</th><th>IP address</th><th>MAC address</th><th>Username</th><th>Total usage</th><th>Days seen</th><th>Avg. per day</th></tr></thead>
+<tbody id="reportTableBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="view" id="view-ipdirectory">
+<div class="ipdir-hero">
+<div>
+<h2 id="ipdirTitle">Chennai IP Directory</h2>
+<p id="ipdirSubtitle">Only Chennai IPs, users, devices and usage history are shown on this page.</p>
+</div>
+<span class="pill" id="ipdirBranchPill">Chennai Branch</span>
+</div>
+<div class="ipdir-branch-switch" id="ipdirBranchSwitch">
+<button class="ipdir-branch-btn" data-ipbranch="all" type="button">
+<span class="branch-name">All Branches</span><span class="branch-count" id="ipdirCountAll">0 IPs</span>
+</button>
+<button class="ipdir-branch-btn" data-ipbranch="chennai" type="button">
+<span class="branch-name">Chennai</span><span class="branch-count" id="ipdirCountChennai">0 IPs</span>
+</button>
+<button class="ipdir-branch-btn" data-ipbranch="bangalore" type="button">
+<span class="branch-name">Bangalore</span><span class="branch-count" id="ipdirCountBangalore">0 IPs</span>
+</button>
+<button class="ipdir-branch-btn" data-ipbranch="hosur" type="button">
+<span class="branch-name">Hosur</span><span class="branch-count" id="ipdirCountHosur">0 IPs</span>
+</button>
+</div>
+<div class="ipdir-stats" id="ipdirStats"></div>
+<div class="card">
+<div class="ipdir-toolbar">
+<input id="ipdirSearch" placeholder="Search this branch by IP or hostname…" type="text"/>
+<button class="btn small" id="ipdirExcelBtn" title="Download the visible IP directory as Excel" type="button">⬇ Excel</button>
+<button class="btn small ghost" id="ipdirPdfBtn" title="Download the visible IP directory as PDF" type="button">⬇ PDF</button>
+</div>
+<div class="ipdir-table-wrap">
+<table class="ipdir-table">
+<thead><tr><th>Location</th><th>IP Address</th><th>Hostname / Device</th><th style="width:120px">Status</th><th style="width:130px">History</th></tr></thead>
+<tbody id="ipdirBody"></tbody>
+</table>
+</div>
+<div class="muted" id="ipdirInfo" style="margin-top:12px"></div>
+<div id="ipdirDetail"></div>
+</div>
+</section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<!-- ================= support ================= -->
+<button aria-label="Contact support" class="support-fab" id="supportFabBtn" type="button">
+<span class="support-fab-ic">🎧</span> Support
+</button>
+<div class="support-modal-overlay" id="supportModalOverlay">
+<div class="support-modal">
+<div class="support-modal-header">
+<span class="support-modal-ic">🎧</span>
+<div class="support-modal-heading">
+<h3>Report an Issue</h3>
+<p>Sent straight to our support team.</p>
+</div>
+<button aria-label="Close" class="support-modal-close" id="supportModalCloseX" type="button">✕</button>
+</div>
+<div class="support-modal-body">
+<div class="field-row" style="margin-bottom:14px;">
+<div><label for="suppTitle">Title <span class="req">*</span></label><input id="suppTitle" placeholder="Enter Title" type="text"/></div>
+</div>
+<div class="field-row" style="margin-bottom:14px;">
+<div><label for="suppModule">Module <span class="req">*</span></label>
+<select id="suppModule">
+<option value="">Select Module</option>
+<option>Dashboard</option>
+<option>Add Today's Data</option>
+<option>Search an IP</option>
+<option>Device Directory</option>
+<option>Admin</option>
+<option>Monthly Report</option>
+<option>Login / Account</option>
+<option>Other</option>
+</select>
+</div>
+</div>
+<div class="field-row" style="margin-bottom:14px;">
+<div><label for="suppUrl">URL</label><input id="suppUrl" placeholder="URL where issue occurred" type="text"/></div>
+</div>
+<div class="field-row" style="margin-bottom:14px;">
+<div><label for="suppDetails">Issue Details <span class="req">*</span></label><textarea id="suppDetails" placeholder="Describe your issue" rows="4" style="min-height:90px;"></textarea></div>
+</div>
+<div class="field-row" style="margin-bottom:6px;">
+<div><label for="suppFile">Attachment (Optional)</label><input id="suppFile" type="file"/></div>
+</div>
+<div class="support-hint">Attachments can't be auto-sent — if you pick a file, please attach it manually in the email that opens.</div>
+<div class="login-error" id="suppError" style="margin-top:10px;"></div>
+</div>
+<div class="support-modal-footer">
+<button class="btn" id="suppCreateBtn" style="flex:1; justify-content:center;" type="button">Create Ticket</button>
+<button class="btn ghost" id="suppCloseBtn" style="flex:1; justify-content:center;" type="button">Close</button>
+</div>
+</div>
+</div>
+<script src="js/script-05.js"></script>
+<script src="js/script-06.js"></script>
+<script src="js/script-07.js"></script>
+<script src="js/script-08.js"></script>
+<script src="js/script-09.js"></script>
+<script src="js/script-10.js"></script>
+<button aria-label="Open Network Usage Assistant" class="usage-chat-btn" id="usageChatBtn" title="Network Usage Assistant" type="button">
+<svg aria-hidden="true" class="noc-bot" focusable="false" viewbox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="nbW" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"></stop><stop offset="1" stop-color="#d9e2ef"></stop></lineargradient>
+<lineargradient id="nbB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3f74d8"></stop><stop offset="1" stop-color="#1a3a8c"></stop></lineargradient>
+<radialgradient cx=".35" cy=".3" id="nbE" r=".85"><stop offset="0" stop-color="#2a56b8"></stop><stop offset="1" stop-color="#08143a"></stop></radialgradient>
+<radialgradient cx=".35" cy=".3" id="nbR" r=".8"><stop offset="0" stop-color="#ff7b7b"></stop><stop offset="1" stop-color="#d9262c"></stop></radialgradient>
+</defs>
+<ellipse class="nb-shadow" cx="60" cy="135" fill="#000" opacity=".35" rx="24" ry="3.6"></ellipse>
+<g class="nb-float">
+<!-- antennas -->
+<path d="M31 32 L24 12" fill="none" stroke="#cfd9e8" stroke-linecap="round" stroke-width="3.2"></path>
+<path d="M89 32 L96 12" fill="none" stroke="#cfd9e8" stroke-linecap="round" stroke-width="3.2"></path>
+<circle class="nb-ant" cx="24" cy="9" fill="url(#nbR)" r="5" style="transform-origin:24px 9px"></circle>
+<circle class="nb-ant nb-ant2" cx="96" cy="9" fill="url(#nbR)" r="5" style="transform-origin:96px 9px"></circle>
+<circle cx="22.6" cy="7.4" fill="#fff" opacity=".8" r="1.4"></circle><circle cx="94.6" cy="7.4" fill="#fff" opacity=".8" r="1.4"></circle>
+<!-- body -->
+<path d="M31 94 C31 78 89 78 89 94 C89 118 76 129 60 129 C44 129 31 118 31 94 Z" fill="url(#nbW)" stroke="#c3cfe0" stroke-width="1"></path>
+<path d="M41 97 Q60 121 79 97" fill="none" stroke="#e8383d" stroke-linecap="round" stroke-width="1.8"></path>
+<path d="M60 96 L69 108 Q60 111.5 51 108 Z" fill="url(#nbR)"></path>
+<!-- left arm -->
+<g class="nb-armL" style="transform-origin:34px 90px"><ellipse cx="27" cy="101" fill="url(#nbW)" rx="8" ry="13" stroke="#c3cfe0" stroke-width="1" transform="rotate(18 27 101)"></ellipse><rect fill="#e8383d" height="9" rx="2.5" transform="rotate(18 33 92)" width="5" x="31" y="88"></rect></g>
+<!-- right arm (waves) -->
+<g class="nb-armR" style="transform-origin:86px 90px"><ellipse cx="93" cy="101" fill="url(#nbW)" rx="8" ry="13" stroke="#c3cfe0" stroke-width="1" transform="rotate(-18 93 101)"></ellipse><rect fill="#e8383d" height="9" rx="2.5" transform="rotate(-18 87 92)" width="5" x="84" y="88"></rect></g>
+<!-- head group -->
+<g class="nb-head" style="transform-origin:60px 78px">
+<!-- ear cups -->
+<rect fill="url(#nbW)" height="30" rx="8.5" stroke="#c3cfe0" stroke-width="1" width="17" x="12" y="35"></rect><rect fill="#e8383d" height="17" rx="1.7" width="3.4" x="16" y="41"></rect>
+<rect fill="url(#nbW)" height="30" rx="8.5" stroke="#c3cfe0" stroke-width="1" width="17" x="91" y="35"></rect><rect fill="#e8383d" height="17" rx="1.7" width="3.4" x="100.6" y="41"></rect>
+<!-- head -->
+<ellipse cx="60" cy="49" fill="url(#nbW)" rx="35" ry="32" stroke="#c3cfe0" stroke-width="1"></ellipse>
+<!-- helmet cap -->
+<path d="M26 44 C22 12 98 12 94 44 C84 33 36 33 26 44 Z" fill="url(#nbB)"></path>
+<path d="M42 29 Q60 20 78 29" fill="none" stroke="#e8383d" stroke-linecap="round" stroke-width="2"></path>
+<path d="M50 22.5 H70 L67.5 29.5 H52.5 Z" fill="#8fbaff" opacity=".85"></path>
+<g class="nb-face">
+<!-- visor -->
+<rect fill="url(#nbB)" height="28" rx="14" stroke="#ffffff" stroke-opacity=".5" stroke-width="1" width="64" x="28" y="40"></rect>
+<!-- eyes -->
+<g class="nb-eye" style="transform-origin:46px 54px"><circle cx="46" cy="54" fill="url(#nbE)" r="9.5" stroke="#69bbff" stroke-width="1.8"></circle><circle cx="49.2" cy="50.6" fill="#fff" r="3"></circle><circle cx="43" cy="58" fill="#9fd4ff" r="1.5"></circle></g>
+<g class="nb-eye" style="transform-origin:74px 54px"><circle cx="74" cy="54" fill="url(#nbE)" r="9.5" stroke="#69bbff" stroke-width="1.8"></circle><circle cx="77.2" cy="50.6" fill="#fff" r="3"></circle><circle cx="71" cy="58" fill="#9fd4ff" r="1.5"></circle></g>
+<!-- smile -->
+<path d="M53 73.5 Q60 78 67 73.5" fill="none" stroke="#98a8c0" stroke-linecap="round" stroke-width="2"></path>
+</g>
+</g>
+</g>
+</svg>
+</button>
+<div aria-hidden="true" id="nocBotBubble" role="button" tabindex="-1"><span class="nbb nbb-a">Hi, I'm NOC Bot</span><span class="nbb nbb-b">I'm here to help you with usage, hosts, users &amp; firewall data</span></div>
+<script id="noc-bot-login-gate" src="js/script-11.js"></script>
+<div aria-hidden="true" class="usage-chat" id="usageChat">
+<div class="usage-chat-head"><div><b>Network Assistant · All Branches</b><small>Chennai · Bangalore · Hosur — IP, host, user, usage &amp; firewall data</small></div><button class="usage-chat-x" id="usageChatX">×</button></div>
+<div class="usage-chat-body" id="usageChatBody"></div>
+<div class="usage-chat-tools" id="usageChatTools">
+<button class="uc-mode active" id="usageChatModeOffline" type="button">Offline Bot</button>
+<button class="uc-mode" id="usageChatModeOnline" type="button">Online AI Bot</button>
+<button id="usageChatSetup" type="button">AI Setup</button>
+<button id="usageChatClear" type="button">Clear Chat</button>
+<button id="usageChatHistory" type="button">History</button>
+</div>
+<div aria-hidden="true" class="usage-chat-history-panel" id="usageChatHistoryPanel">
+<div class="usage-chat-history-head"><b>Chat History</b><button id="usageChatHistoryClose" type="button">×</button></div>
+<div class="usage-chat-history-list" id="usageChatHistoryList"></div>
+</div>
+<div class="usage-quick"><button data-q="Show all branches usage">All branches</button><button data-q="Show top users in all branches">Top users</button><button data-q="Day wise usage report">Day wise</button><button data-q="Week wise usage report">Week wise</button><button data-q="Monthly usage report">Monthly</button><button data-q="Show IP wise usage in all branches">IP wise</button><button data-q="Show application usage in all branches">Applications</button></div>
+<div class="usage-chat-form"><input id="usageChatInput" placeholder="Ask: How much did Ravi use? / 192.168.1.10 / Chennai monthly report"/><button id="usageChatSend">Send</button></div>
+<div class="usage-chat-note">Ask in plain English. I search saved IP, host, user, usage, application and firewall data across all three branches, and I can build day, week or month reports with an Excel download.</div>
+</div>
+<script src="js/script-12.js"></script>
+<script id="usage-chatbot-enhancements-script" src="js/script-13.js"></script>
+<!-- RESPONSIVE LAYOUT OVERRIDE: desktop, laptop, tablet and mobile -->
+<script id="professional-branch-analytics-script" src="js/script-14.js"></script>
+<script src="js/script-15.js"></script>
+<script id="pro-network-flow-script" src="js/script-16.js"></script>
+<script id="mobile-final-fix-script" src="js/script-17.js"></script>
+<script id="full-report-center-script" src="js/script-18.js"></script>
+<script src="js/script-19.js"></script>
+<!-- ===== NOC Network Diagram: reference-image look (patch) ===== -->
+<script id="ref-image-look-js" src="js/script-20.js"></script>
+<script id="nd-autofit-js" src="js/script-21.js"></script>
+<script id="nd-branch-gate-js" src="js/script-22.js"></script>
+<script id="cable-flow-js" src="js/script-23.js"></script>
+<!-- ===== Cable lights: glowing orbs travelling along every cable (ported from the Floors view of NOC 2; cables only) ===== -->
+
+<script id="cable-orbs-js" src="js/script-24.js"></script>
+<!-- ===== Final Chennai Network Diagram cleanup ===== -->
+<script id="final-network-cleanup-js" src="js/script-25.js"></script>
+<script id="network-modern-animation-js" src="js/script-26.js"></script>
+<script id="ipGateJs" src="js/script-27.js"></script>
+
+<script id="internet-bg-js" src="js/script-28.js"></script>
+<script id="ux-settings-js" src="js/script-29.js"></script>
+<script id="ux-layout-js" src="js/script-30.js"></script>
+<script id="ux-dark-js" src="js/script-31.js"></script>
+<script id="ux-motion-js" src="js/script-32.js"></script>
+<script id="fmt-import-js" src="js/script-33.js"></script>
+<script src="js/script-34.js"></script>
+<script src="js/script-35.js"></script>
+</body>
+</html>
